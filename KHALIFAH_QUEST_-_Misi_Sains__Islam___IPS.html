@@ -1,0 +1,1114 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KHALIFAH QUEST: Misi Sains, Islam & IPS</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            indigoDeep: '#1E1B4B',
+            indigoMid: '#312E81',
+            emeraldBrand: '#059669',
+            emeraldLight: '#10B981',
+            goldWarm: '#F59E0B',
+            goldBright: '#FBBF24',
+          },
+          animation: {
+            'bounce-slow': 'bounce 2.2s infinite',
+            'pop': 'pop 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275)',
+            'shake': 'shake 0.4s cubic-bezier(.36,.07,.19,.97) both',
+            'fade-in': 'fadeIn 0.35s ease-out',
+            'slide-up': 'slideUp 0.4s ease-out',
+          },
+          keyframes: {
+            pop: {
+              '0%': { transform: 'scale(0.92)', opacity: '0' },
+              '100%': { transform: 'scale(1)', opacity: '1' },
+            },
+            shake: {
+              '10%, 90%': { transform: 'translate3d(-2px, 0, 0)' },
+              '20%, 80%': { transform: 'translate3d(4px, 0, 0)' },
+              '30%, 50%, 70%': { transform: 'translate3d(-6px, 0, 0)' },
+              '40%, 60%': { transform: 'translate3d(6px, 0, 0)' },
+            },
+            fadeIn: {
+              '0%': { opacity: '0' },
+              '100%': { opacity: '1' },
+            },
+            slideUp: {
+              '0%': { transform: 'translateY(16px)', opacity: '0' },
+              '100%': { transform: 'translateY(0)', opacity: '1' },
+            },
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background: radial-gradient(circle at top right, #312E81 0%, #1E1B4B 48%, #0F172A 100%);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Glassmorphism halus */
+    .glass-card {
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+    }
+
+    .glass-dark {
+      background: rgba(30, 27, 75, 0.72);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    /* Tombol 3D ringan */
+    .btn-3d {
+      transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.2s ease;
+    }
+    .btn-3d:active {
+      transform: translateY(2px);
+    }
+
+    /* Canvas konfeti di atas segalanya namun tidak menghalangi klik */
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 9999;
+    }
+
+    /* Custom scrollbar halus */
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(255, 255, 255, 0.08);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(245, 158, 11, 0.6);
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="text-slate-800 antialiased flex flex-col">
+
+  <!-- Canvas Konfeti / Bintang -->
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- Navbar Atas -->
+  <header class="w-full max-w-6xl mx-auto px-4 pt-4 pb-2 flex items-center justify-between z-20">
+    <button onclick="goHome()" class="flex items-center gap-2.5 text-white hover:opacity-90 transition group text-left">
+      <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 to-amber-600 flex items-center justify-center shadow-lg shadow-amber-500/30 group-hover:scale-105 transition">
+        <!-- SVG Ikon Bintang Islam & Kompas -->
+        <svg class="w-6 h-6 text-indigoDeep" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 2L14.8 8.2L21.5 9L16.5 13.6L17.9 20.2L12 16.9L6.1 20.2L7.5 13.6L2.5 9L9.2 8.2L12 2Z"/>
+        </svg>
+      </div>
+      <div>
+        <span class="block text-sm sm:text-base font-extrabold tracking-tight leading-none text-white">KHALIFAH QUEST</span>
+        <span class="block text-[11px] text-amber-300 font-medium tracking-wide">Sains • Islam • IPS</span>
+      </div>
+    </button>
+
+    <div class="flex items-center gap-2">
+      <!-- Tombol Panduan GitHub di Header -->
+      <button onclick="openGithubModal()" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl glass-dark text-white/90 hover:text-white hover:bg-white/10 text-xs font-semibold transition">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/>
+        </svg>
+        Deploy GitHub
+      </button>
+
+      <!-- Tombol Mute / Unmute Suara -->
+      <button id="mute-btn" onclick="toggleMute()" title="Suara Efek" class="p-2.5 rounded-xl glass-dark text-white hover:bg-white/15 transition">
+        <svg id="icon-sound-on" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/>
+        </svg>
+        <svg id="icon-sound-off" class="w-5 h-5 hidden text-amber-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/>
+          <path stroke-linecap="round" stroke-linejoin="round" d="M17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- Kontainer Utama -->
+  <main class="flex-1 w-full max-w-6xl mx-auto px-4 py-4 flex flex-col justify-center">
+
+    <!-- ==================== 1. LAYAR BERANDA (MENU UTAMA) ==================== -->
+    <section id="screen-home" class="animate-fade-in">
+      <div class="text-center max-w-3xl mx-auto mb-7">
+        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-500/20 border border-emerald-400/30 text-emerald-200 text-xs font-semibold mb-4">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          Media Presentasi & Belajar Mahasiswa PGMI
+        </div>
+        <h1 class="text-3xl sm:text-5xl font-black text-white tracking-tight leading-tight drop-shadow-md">
+          KHALIFAH QUEST<br>
+          <span class="bg-gradient-to-r from-amber-300 via-yellow-200 to-emerald-300 bg-clip-text text-transparent">Misi Sains, Islam & IPS</span>
+        </h1>
+        <p class="mt-3 text-indigo-100/90 text-sm sm:text-base max-w-2xl mx-auto leading-relaxed">
+          Game Interaktif Integrasi Sains, Islam & IPS untuk Presentasi PGMI. Pilih karakter tokohmu, jelajahi 4 wilayah IPS, dan buktikan nilai <strong>Khilafah</strong> & <strong>Amanah</strong>!
+        </p>
+      </div>
+
+      <!-- Pilihan 3 Karakter Utama -->
+      <div class="mb-7">
+        <h2 class="text-center text-white/90 text-xs sm:text-sm font-bold uppercase tracking-widest mb-4">
+          1. Pilih Karakter Tokohmu (Memiliki Buff Spesial)
+        </h2>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          
+          <!-- Karakter 1: al-Attas -->
+          <div id="char-al-attas" onclick="selectCharacter('al-attas')" class="char-card cursor-pointer rounded-2xl p-5 glass-card border-2 border-amber-400 ring-4 ring-amber-400/30 transition-all hover:-translate-y-1 relative overflow-hidden">
+            <div class="absolute top-3 right-3 px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold uppercase tracking-wide selected-badge">Dipilih</div>
+            <div class="flex items-center gap-3.5 mb-3">
+              <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-indigo-900 to-indigo-700 flex items-center justify-center text-amber-300 shadow-lg shrink-0">
+                <!-- SVG Buku & Kompas Moral -->
+                <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
+                </svg>
+              </div>
+              <div>
+                <h3 class="font-extrabold text-indigoDeep text-base leading-tight">Sang Penggagas</h3>
+                <p class="text-xs font-semibold text-indigo-600">Syed M. Naquib al-Attas</p>
+              </div>
+            </div>
+            <p class="text-xs text-slate-600 leading-relaxed mb-3">
+              Penjaga Moral & Ilmu. Mengingatkan agar ilmu tinggi tetap dipandu nilai agama & adab.
+            </p>
+            <div class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-indigo-50 border border-indigo-100 text-indigo-800 text-xs font-bold w-full">
+              <span>🛡️</span> Buff: 1x Perisai (Salah tak kurangi HP/Skor)
+            </div>
+          </div>
+
+          <!-- Karakter 2: al-Faruqi -->
+          <div id="char-al-faruqi" onclick="selectCharacter('al-faruqi')" class="char-card cursor-pointer rounded-2xl p-5 glass-card border-2 border-transparent transition-all hover:-translate-y-1 relative overflow-hidden">
+            <div class="absolute top-3 right-3 px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold uppercase tracking-wide selected-badge hidden">Dipilih</div>
+            <div class="flex items-center gap-3.5 mb-3">
+              <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-emerald-700 to-emerald-500 flex items-center justify-center text-white shadow-lg shrink-0">
+                <!-- SVG Bintang Tauhid -->
+                <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z"/>
+                </svg>
+              </div>
+              <div>
+                <h3 class="font-extrabold text-indigoDeep text-base leading-tight">Penjelajah Tauhid</h3>
+                <p class="text-xs font-semibold text-emerald-700">Isma’il Raji al-Faruqi</p>
+              </div>
+            </div>
+            <p class="text-xs text-slate-600 leading-relaxed mb-3">
+              Pembawa Manfaat Sains. Menjadikan tauhid sebagai landasan agar ilmu bermanfaat luas.
+            </p>
+            <div class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-emerald-50 border border-emerald-100 text-emerald-800 text-xs font-bold w-full">
+              <span>⚡</span> Buff: Bonus +50 poin tiap Streak / Kombo
+            </div>
+          </div>
+
+          <!-- Karakter 3: Kuntowijoyo -->
+          <div id="char-kuntowijoyo" onclick="selectCharacter('kuntowijoyo')" class="char-card cursor-pointer rounded-2xl p-5 glass-card border-2 border-transparent transition-all hover:-translate-y-1 relative overflow-hidden">
+            <div class="absolute top-3 right-3 px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold uppercase tracking-wide selected-badge hidden">Dipilih</div>
+            <div class="flex items-center gap-3.5 mb-3">
+              <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-amber-500 to-orange-500 flex items-center justify-center text-white shadow-lg shrink-0">
+                <!-- SVG Perisai Keadilan -->
+                <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
+                </svg>
+              </div>
+              <div>
+                <h3 class="font-extrabold text-indigoDeep text-base leading-tight">Aksi Nyata</h3>
+                <p class="text-xs font-semibold text-amber-700">Kuntowijoyo</p>
+              </div>
+            </div>
+            <p class="text-xs text-slate-600 leading-relaxed mb-3">
+              Penggerak Objektifikasi Sosial. Mengubah nilai Islam menjadi aksi nyata yang dirasakan semua.
+            </p>
+            <div class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-amber-50 border border-amber-100 text-amber-800 text-xs font-bold w-full">
+              <span>⏱️</span> Buff: Tambahan waktu +5 detik tiap ronde
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Pilihan Mode Permainan -->
+      <div class="max-w-3xl mx-auto">
+        <h2 class="text-center text-white/90 text-xs sm:text-sm font-bold uppercase tracking-widest mb-4">
+          2. Pilih Mode Permainan
+        </h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <button onclick="startGame('solo')" class="btn-3d group rounded-2xl p-5 bg-gradient-to-br from-amber-400 to-amber-500 text-indigoDeep shadow-xl shadow-amber-500/25 flex items-center gap-4 text-left hover:brightness-105">
+            <div class="w-12 h-12 rounded-xl bg-white/30 flex items-center justify-center text-2xl shrink-0">🎯</div>
+            <div>
+              <span class="block font-black text-lg leading-tight">Mode Misi (Solo)</span>
+              <span class="block text-xs font-semibold text-indigoDeep/80 mt-0.5">12 Soal • 4 Wilayah IPS • HP & Kombo</span>
+            </div>
+          </button>
+
+          <button onclick="startGame('duel')" class="btn-3d group rounded-2xl p-5 bg-gradient-to-br from-emerald-500 to-teal-600 text-white shadow-xl shadow-emerald-500/25 flex items-center gap-4 text-left hover:brightness-105">
+            <div class="w-12 h-12 rounded-xl bg-white/20 flex items-center justify-center text-2xl shrink-0">⚔️</div>
+            <div>
+              <span class="block font-black text-lg leading-tight">Mode Duel Kelas</span>
+              <span class="block text-xs font-semibold text-emerald-50 mt-0.5">Tim Khilafah vs Tim Amanah (Presentasi)</span>
+            </div>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 2. LAYAR PERMAINAN (GAMEPLAY) ==================== -->
+    <section id="screen-game" class="hidden animate-fade-in max-w-4xl mx-auto w-full">
+      
+      <!-- Panel Atas: Status Solo atau Duel -->
+      <div id="hud-solo" class="glass-dark rounded-2xl p-3 sm:p-4 mb-4 flex flex-wrap items-center justify-between gap-3 text-white">
+        <div class="flex items-center gap-3">
+          <div id="hud-char-badge" class="w-10 h-10 rounded-xl bg-amber-400 text-indigoDeep flex items-center justify-center font-bold text-lg shadow">🛡️</div>
+          <div>
+            <div id="hud-char-name" class="text-xs font-bold text-amber-300 leading-none">Sang Penggagas</div>
+            <div class="flex items-center gap-1 mt-1" id="hud-hp-bar">
+              <!-- Hati/HP di-render JS -->
+            </div>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-4 sm:gap-6">
+          <div class="text-center">
+            <span class="block text-[10px] uppercase tracking-wider text-indigo-200 font-semibold">Skor</span>
+            <span id="hud-score" class="text-lg sm:text-xl font-black text-amber-300 tabular-nums">0</span>
+          </div>
+          <div class="text-center">
+            <span class="block text-[10px] uppercase tracking-wider text-indigo-200 font-semibold">Kombo</span>
+            <span id="hud-combo" class="text-lg sm:text-xl font-black text-emerald-300 tabular-nums">0x</span>
+          </div>
+          <div id="hud-shield-indicator" class="hidden px-2.5 py-1 rounded-lg bg-indigo-500/40 border border-indigo-300/40 text-[11px] font-bold flex items-center gap-1">
+            <span>🛡️</span> Perisai Aktif
+          </div>
+        </div>
+      </div>
+
+      <!-- Panel Atas Mode Duel -->
+      <div id="hud-duel" class="hidden grid grid-cols-2 gap-3 mb-4">
+        <div id="team-card-1" class="rounded-2xl p-3 sm:p-4 glass-dark border-2 border-amber-400 flex items-center justify-between text-white transition-all">
+          <div>
+            <span class="inline-block px-2 py-0.5 rounded bg-amber-400 text-indigoDeep text-[10px] font-black uppercase mb-1">Giliran Tim 1</span>
+            <div class="font-extrabold text-sm sm:text-base">Tim Khilafah 🌍</div>
+          </div>
+          <div id="score-team-1" class="text-2xl sm:text-3xl font-black text-amber-300 tabular-nums">0</div>
+        </div>
+        <div id="team-card-2" class="rounded-2xl p-3 sm:p-4 glass-dark border-2 border-transparent opacity-75 flex items-center justify-between text-white transition-all">
+          <div>
+            <span class="inline-block px-2 py-0.5 rounded bg-emerald-400 text-indigoDeep text-[10px] font-black uppercase mb-1">Tim 2</span>
+            <div class="font-extrabold text-sm sm:text-base">Tim Amanah 🤝</div>
+          </div>
+          <div id="score-team-2" class="text-2xl sm:text-3xl font-black text-emerald-300 tabular-nums">0</div>
+        </div>
+      </div>
+
+      <!-- Kartu Soal Utama -->
+      <div id="question-card" class="glass-card rounded-3xl p-5 sm:p-8 relative overflow-hidden">
+        
+        <!-- Progress Bar & Wilayah IPS -->
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div class="flex items-center gap-2">
+            <span id="q-region-badge" class="px-3 py-1 rounded-full bg-indigo-100 text-indigo-800 text-xs font-extrabold uppercase tracking-wide">
+              Geografi & Lingkungan
+            </span>
+            <span id="q-counter" class="text-xs font-bold text-slate-500">Soal 1 / 12</span>
+          </div>
+          
+          <!-- Timer -->
+          <div class="flex items-center gap-2 px-3 py-1 rounded-full bg-slate-100 text-slate-700 font-bold text-sm" id="timer-pill">
+            <span>⏱️</span>
+            <span id="timer-text" class="tabular-nums">20</span>s
+          </div>
+        </div>
+
+        <!-- Bar Waktu Halus -->
+        <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden mb-6">
+          <div id="timer-bar" class="h-full bg-gradient-to-r from-emerald-500 to-amber-400 transition-all duration-1000 ease-linear" style="width: 100%"></div>
+        </div>
+
+        <!-- Teks Pertanyaan -->
+        <h2 id="q-text" class="text-lg sm:text-2xl font-extrabold text-indigoDeep leading-snug mb-6">
+          Memuat pertanyaan...
+        </h2>
+
+        <!-- Pilihan Jawaban -->
+        <div id="options-container" class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
+          <!-- Di-generate JS -->
+        </div>
+
+        <!-- Kartu Insight / Pembahasan (Muncul setelah menjawab) -->
+        <div id="insight-box" class="hidden mt-6 rounded-2xl p-4 sm:p-5 border animate-slide-up">
+          <div class="flex items-start gap-3">
+            <div id="insight-icon" class="text-2xl shrink-0">💡</div>
+            <div class="flex-1">
+              <div id="insight-status" class="font-black text-sm sm:text-base mb-1"></div>
+              <p id="insight-text" class="text-xs sm:text-sm text-slate-700 leading-relaxed"></p>
+              <div id="insight-dalil" class="mt-2.5 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/80 border border-slate-200 text-xs font-bold text-indigoDeep"></div>
+            </div>
+          </div>
+          <div class="mt-4 flex justify-end">
+            <button id="btn-next" onclick="nextQuestion()" class="btn-3d px-6 py-2.5 rounded-xl bg-indigoDeep text-white font-bold text-sm hover:bg-indigo-900 shadow-lg flex items-center gap-2">
+              Lanjut Soal Berikutnya
+              <span>→</span>
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ==================== 3. LAYAR HASIL AKHIR (SUMMARY) ==================== -->
+    <section id="screen-result" class="hidden animate-pop max-w-3xl mx-auto w-full">
+      <div class="glass-card rounded-3xl p-6 sm:p-10 text-center relative overflow-hidden">
+        
+        <div class="w-20 h-20 mx-auto rounded-3xl bg-gradient-to-br from-amber-300 to-amber-500 flex items-center justify-center text-4xl shadow-xl shadow-amber-500/30 mb-4">
+          🏆
+        </div>
+
+        <p class="text-xs font-extrabold uppercase tracking-widest text-emerald-600 mb-1">Misi Selesai!</p>
+        <h2 id="result-title" class="text-2xl sm:text-4xl font-black text-indigoDeep mb-2">Khalifah Muda Amanah</h2>
+        <p id="result-subtitle" class="text-sm text-slate-600 max-w-lg mx-auto mb-6">
+          Keren banget! Kamu berhasil memadukan ilmu sains, IPS, dan nilai-nilai Islam dengan mantap.
+        </p>
+
+        <!-- Ringkasan Statistik Solo -->
+        <div id="result-stats-solo" class="grid grid-cols-3 gap-3 sm:gap-4 mb-7">
+          <div class="p-4 rounded-2xl bg-indigo-50 border border-indigo-100">
+            <span class="block text-[11px] font-bold text-indigo-500 uppercase">Skor Akhir</span>
+            <span id="res-score" class="text-2xl sm:text-3xl font-black text-indigoDeep tabular-nums">0</span>
+          </div>
+          <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-100">
+            <span class="block text-[11px] font-bold text-emerald-600 uppercase">Akurasi</span>
+            <span id="res-accuracy" class="text-2xl sm:text-3xl font-black text-emerald-700 tabular-nums">0%</span>
+          </div>
+          <div class="p-4 rounded-2xl bg-amber-50 border border-amber-100">
+            <span class="block text-[11px] font-bold text-amber-600 uppercase">Kombo Maks</span>
+            <span id="res-combo" class="text-2xl sm:text-3xl font-black text-amber-600 tabular-nums">0x</span>
+          </div>
+        </div>
+
+        <!-- Ringkasan Duel Kelas -->
+        <div id="result-stats-duel" class="hidden grid grid-cols-2 gap-4 mb-7">
+          <div class="p-5 rounded-2xl bg-amber-50 border-2 border-amber-300">
+            <span class="block text-xs font-bold text-amber-700 uppercase">Tim Khilafah 🌍</span>
+            <span id="res-duel-1" class="text-3xl sm:text-4xl font-black text-indigoDeep tabular-nums">0</span>
+          </div>
+          <div class="p-5 rounded-2xl bg-emerald-50 border-2 border-emerald-300">
+            <span class="block text-xs font-bold text-emerald-700 uppercase">Tim Amanah 🤝</span>
+            <span id="res-duel-2" class="text-3xl sm:text-4xl font-black text-indigoDeep tabular-nums">0</span>
+          </div>
+        </div>
+
+        <!-- Tombol Aksi -->
+        <div class="flex flex-wrap items-center justify-center gap-3 mb-4">
+          <button onclick="goHome()" class="btn-3d px-6 py-3 rounded-xl bg-gradient-to-r from-indigoDeep to-indigo-800 text-white font-bold text-sm shadow-lg hover:brightness-110">
+            🔄 Main Lagi
+          </button>
+          <button onclick="toggleReview()" class="btn-3d px-6 py-3 rounded-xl bg-emerald-100 text-emerald-800 font-bold text-sm hover:bg-emerald-200">
+            📖 Review Pembahasan
+          </button>
+          <button onclick="openGithubModal()" class="btn-3d px-6 py-3 rounded-xl bg-slate-800 text-white font-bold text-sm hover:bg-slate-700 inline-flex items-center gap-2">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/>
+            </svg>
+            Panduan Deploy ke GitHub
+          </button>
+        </div>
+
+        <!-- Panel Review Pembahasan -->
+        <div id="review-panel" class="hidden mt-6 text-left border-t border-slate-200 pt-5 max-h-72 overflow-y-auto space-y-3 pr-1">
+          <!-- Di-render JS -->
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Modal Panduan Deploy ke GitHub Pages -->
+  <div id="github-modal" class="hidden fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-4 animate-fade-in">
+    <div class="glass-card rounded-3xl max-w-lg w-full p-6 relative animate-pop">
+      <button onclick="closeGithubModal()" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold flex items-center justify-center">✕</button>
+      <div class="flex items-center gap-3 mb-4">
+        <div class="w-10 h-10 rounded-xl bg-slate-900 text-white flex items-center justify-center">
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/>
+          </svg>
+        </div>
+        <div>
+          <h3 class="font-black text-indigoDeep text-lg">Deploy ke GitHub Pages</h3>
+          <p class="text-xs text-slate-500">Cara cepat agar game bisa dibuka lewat link online</p>
+        </div>
+      </div>
+
+      <ol class="space-y-3 text-sm text-slate-700">
+        <li class="flex gap-2.5">
+          <span class="w-6 h-6 rounded-full bg-indigo-100 text-indigoDeep font-black text-xs flex items-center justify-center shrink-0">1</span>
+          <span>Login ke <strong>github.com</strong>, lalu klik tombol <strong>New Repository</strong>. Beri nama misalnya <code class="px-1.5 py-0.5 bg-slate-100 rounded text-xs font-mono">khalifah-quest</code> dan pilih <strong>Public</strong>.</span>
+        </li>
+        <li class="flex gap-2.5">
+          <span class="w-6 h-6 rounded-full bg-indigo-100 text-indigoDeep font-black text-xs flex items-center justify-center shrink-0">2</span>
+          <span>Klik <strong>uploading an existing file</strong>, lalu upload file ini dengan nama wajib <code class="px-1.5 py-0.5 bg-amber-100 text-amber-800 rounded text-xs font-mono font-bold">index.html</code>. Klik <strong>Commit changes</strong>.</span>
+        </li>
+        <li class="flex gap-2.5">
+          <span class="w-6 h-6 rounded-full bg-indigo-100 text-indigoDeep font-black text-xs flex items-center justify-center shrink-0">3</span>
+          <span>Buka tab <strong>Settings</strong> → menu <strong>Pages</strong> di sebelah kiri.</span>
+        </li>
+        <li class="flex gap-2.5">
+          <span class="w-6 h-6 rounded-full bg-emerald-100 text-emerald-700 font-black text-xs flex items-center justify-center shrink-0">4</span>
+          <span>Di bagian <strong>Branch</strong>, pilih <code class="px-1.5 py-0.5 bg-slate-100 rounded text-xs font-mono">main</code> lalu klik <strong>Save</strong>. Tunggu 1 menit, link game online kamu siap dipakai saat presentasi!</span>
+        </li>
+      </ol>
+
+      <div class="mt-5 flex justify-end">
+        <button onclick="closeGithubModal()" class="btn-3d px-5 py-2 rounded-xl bg-indigoDeep text-white text-sm font-bold">Siap, Mengerti!</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer Kecil -->
+  <footer class="w-full text-center py-3 text-[11px] text-indigo-200/70">
+    KHALIFAH QUEST • Integrasi Sains, Islam & IPS • PGMI Edition
+  </footer>
+
+  <!-- ==================== JAVASCRIPT LOGIC ==================== -->
+  <script>
+    // ---------- 1. WEB AUDIO API (EFEK SUARA INTERAKTIF) ----------
+    let audioCtx = null;
+    let isMuted = false;
+
+    function initAudio() {
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (AudioContext) audioCtx = new AudioContext();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+    }
+
+    function playTone(freq, type = 'sine', duration = 0.15, gainVal = 0.12, delay = 0) {
+      if (isMuted) return;
+      initAudio();
+      if (!audioCtx) return;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime + delay);
+      gain.gain.setValueAtTime(gainVal, audioCtx.currentTime + delay);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + delay + duration);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(audioCtx.currentTime + delay);
+      osc.stop(audioCtx.currentTime + delay + duration);
+    }
+
+    function sfxClick() { playTone(520, 'triangle', 0.08, 0.08); }
+    function sfxCorrect() {
+      playTone(523.25, 'sine', 0.16, 0.12, 0);    // C5
+      playTone(659.25, 'sine', 0.16, 0.12, 0.09); // E5
+      playTone(783.99, 'sine', 0.25, 0.14, 0.18); // G5
+    }
+    function sfxCombo() {
+      playTone(659.25, 'triangle', 0.12, 0.1, 0);
+      playTone(783.99, 'triangle', 0.12, 0.1, 0.07);
+      playTone(1046.5, 'sine', 0.3, 0.14, 0.14);
+    }
+    function sfxWrong() {
+      playTone(220, 'sawtooth', 0.18, 0.08, 0);
+      playTone(185, 'sawtooth', 0.26, 0.08, 0.12);
+    }
+    function sfxShield() {
+      playTone(440, 'sine', 0.15, 0.12, 0);
+      playTone(880, 'sine', 0.25, 0.1, 0.08);
+    }
+
+    function toggleMute() {
+      isMuted = !isMuted;
+      document.getElementById('icon-sound-on').classList.toggle('hidden', isMuted);
+      document.getElementById('icon-sound-off').classList.toggle('hidden', !isMuted);
+      if (!isMuted) sfxClick();
+    }
+
+    // ---------- 2. EFEK KONFETI / BINTANG ----------
+    const canvas = document.getElementById('confetti-canvas');
+    const ctx = canvas.getContext('2d');
+    let confettiParticles = [];
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    function spawnConfetti(amount = 45) {
+      const colors = ['#FBBF24', '#10B981', '#6366F1', '#F59E0B', '#FFFFFF'];
+      for (let i = 0; i < amount; i++) {
+        confettiParticles.push({
+          x: window.innerWidth / 2 + (Math.random() - 0.5) * 180,
+          y: window.innerHeight / 2 - 40,
+          vx: (Math.random() - 0.5) * 12,
+          vy: (Math.random() - 0.8) * 13 - 2,
+          size: Math.random() * 7 + 4,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          rotation: Math.random() * 360,
+          vr: (Math.random() - 0.5) * 12,
+          life: 1
+        });
+      }
+    }
+
+    function updateConfetti() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      confettiParticles = confettiParticles.filter(p => p.life > 0);
+      for (const p of confettiParticles) {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.32; // gravitasi
+        p.rotation += p.vr;
+        p.life -= 0.015;
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, p.life);
+        ctx.translate(p.x, p.y);
+        ctx.rotate((p.rotation * Math.PI) / 180);
+        ctx.fillStyle = p.color;
+        ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.7);
+        ctx.restore();
+      }
+      requestAnimationFrame(updateConfetti);
+    }
+    updateConfetti();
+
+    // ---------- 3. BANK SOAL (BERDASARKAN MATERI PRESENTASI) ----------
+    const QUESTIONS = [
+      {
+        region: "Geografi & Lingkungan",
+        q: "Saat belajar penyebab banjir di pelajaran IPS, dari sisi sains kita bahas curah hujan dan saluran air. Nah, kalau diintegrasikan dengan nilai Islam, sikap apa yang ditekankan?",
+        options: [
+          "Fokus menghafal nama-nama sungai saja agar nilai ujian tinggi",
+          "Menyadari manusia punya tanggung jawab menjaga bumi & tidak merusak lingkungan",
+          "Menyalahkan cuaca sepenuhnya tanpa perlu memperbaiki saluran air",
+          "Membiarkan sampah menumpuk asal bukan di depan rumah kita"
+        ],
+        correct: 1,
+        insight: "Ilmu pengetahuan membantu kita memahami masalah (curah hujan, sampah, drainase), sedangkan nilai Islam membimbing kita menentukan sikap yang benar yaitu menjaga bumi.",
+        dalil: "Integrasi Sains & Islam • QS. Al-Baqarah: 30"
+      },
+      {
+        region: "Tokoh Integrasi",
+        q: "Syed Muhammad Naquib al-Attas mengkritik pemisahan ilmu pengetahuan dari nilai agama. Sederhananya, pesan beliau buat kita sebagai mahasiswa adalah...",
+        options: [
+          "Jangan sampai punya ilmu tinggi, tapi tidak punya pedoman moral saat menggunakannya",
+          "Mahasiswa cukup belajar agama saja tanpa perlu belajar sains dan IPS",
+          "Ilmu pengetahuan harus selalu dipisahkan dari kehidupan sehari-hari",
+          "Cukup menghafal teori tokoh tanpa perlu mempraktikkan akhlak"
+        ],
+        correct: 0,
+        insight: "Menurut al-Attas, ilmu dan nilai moral harus berjalan beriringan supaya kecerdasan akademik selalu diarahkan untuk kebaikan.",
+        dalil: "Gagasan Syed M. Naquib al-Attas"
+      },
+      {
+        region: "Tokoh Integrasi",
+        q: "Isma’il Raji al-Faruqi menekankan bahwa ilmu pengetahuan harus punya landasan tauhid. Artinya dalam belajar sains atau IPS kita harus...",
+        options: [
+          "Menganggap ilmu pengetahuan berasal dari kecerdasan manusia semata",
+          "Mengingat Allah sebagai sumber segala penciptaan dan memastikan ilmu membawa manfaat",
+          "Hanya mempelajari topik yang berhubungan dengan ekonomi saja",
+          "Menghindari penggunaan teknologi dalam pembelajaran"
+        ],
+        correct: 1,
+        insight: "Landasan tauhid membuat kita sadar bahwa segala pengetahuan bersumber dari Allah, sehingga hasil belajar wajib membawa manfaat bagi masyarakat.",
+        dalil: "Gagasan Isma’il Raji al-Faruqi"
+      },
+      {
+        region: "Ekonomi & Sosial",
+        q: "Nilai keadilan dalam Islam diterapkan dalam pembagian bantuan sosial (bansos) secara merata tanpa pilih kasih. Dalam konsep Kuntowijoyo, ini adalah contoh dari...",
+        options: [
+          "Individualisasi",
+          "Objektifikasi",
+          "Sekularisasi",
+          "Monopoli Sosial"
+        ],
+        correct: 1,
+        insight: "Kuntowijoyo membagi pengilmuan Islam menjadi Integralisasi (menghubungkan wahyu & akal) dan Objektifikasi (aksi nyata yang manfaatnya dirasakan semua orang).",
+        dalil: "Gagasan Kuntowijoyo (Objektifikasi)"
+      },
+      {
+        region: "Konsep Khilafah",
+        q: "Dalam QS. Al-Baqarah: 30 dan QS. Shad: 26, makna khilafah dalam konteks IPS paling tepat digambarkan melalui contoh sehari-hari seperti...",
+        options: [
+          "Ketua kelas yang pilih kasih hanya membela teman dekatnya",
+          "Ketua kelas yang adil, bijak, dan menjaga ketertiban demi kebaikan bersama",
+          "Siswa yang ingin jadi ketua kelas hanya supaya dihormati",
+          "Membiarkan fasilitas kelas rusak karena bukan milik pribadi"
+        ],
+        correct: 1,
+        insight: "Khilafah bukan sekadar soal jabatan, melainkan peran dan tanggung jawab manusia untuk mengelola bumi serta memimpin secara adil.",
+        dalil: "QS. Al-Baqarah: 30 & QS. Shad: 26"
+      },
+      {
+        region: "Konsep Amanah",
+        q: "Dosen memberi tugas kelompok, tapi ada 1 anggota yang nggak ikut kerja tapi tetap minta nilai sama. Sikap ini menunjukkan kurangnya nilai...",
+        options: [
+          "Amanah (dapat dipercaya dan bertanggung jawab)",
+          "Kompetisi akademik",
+          "Kreativitas berwirausaha",
+          "Pengetahuan sejarah"
+        ],
+        correct: 0,
+        insight: "Amanah bukan cuma soal uang atau barang, tapi juga waktu, pekerjaan, kepercayaan, tugas kelompok, dan ilmu pengetahuan.",
+        dalil: "QS. Al-Ahzab: 72 & QS. An-Nisa: 58"
+      },
+      {
+        region: "Khilafah vs Amanah",
+        q: "Biar gampang diingat saat presentasi, apa perbedaan paling sederhana antara konsep Khilafah dan Amanah?",
+        options: [
+          "Khilafah adalah perannya, sedangkan Amanah adalah cara menjalankan peran tersebut",
+          "Khilafah hanya untuk guru, sedangkan Amanah hanya untuk siswa",
+          "Khilafah berkaitan dengan ekonomi, sedangkan Amanah berkaitan dengan sejarah",
+          "Keduanya tidak memiliki hubungan sama sekali"
+        ],
+        correct: 0,
+        insight: "Tepat sekali! Khilafah = perannya sebagai pemimpin/pengelola bumi. Amanah = cara menjalankannya dengan jujur, adil, dan bertanggung jawab.",
+        dalil: "Perbandingan Khilafah & Amanah"
+      },
+      {
+        region: "Sosiologi & Keberagaman",
+        q: "Indonesia punya banyak suku, bahasa, dan budaya yang berbeda. Berdasarkan QS. Al-Hujurat ayat 13, perbedaan tersebut seharusnya dijadikan alasan untuk...",
+        options: [
+          "Saling mengejek budaya yang dianggap asing",
+          "Merasa suku sendiri paling hebat dibanding yang lain",
+          "Saling mengenal, memahami, dan menghargai",
+          "Membentuk kelompok eksklusif dan menutup diri"
+        ],
+        correct: 2,
+        insight: "Allah menciptakan manusia berbangsa-bangsa dan bersuku-suku agar kita saling mengenal (ta’aruf), bukan untuk saling bermusuhan.",
+        dalil: "QS. Al-Hujurat: 13"
+      },
+      {
+        region: "Sosiologi & Kerja Sama",
+        q: "Saat lingkungan sekolah kotor, kita gotong royong membersihkannya. Saat memilih ketua kelas, kita berdiskusi. Ini adalah cerminan dari...",
+        options: [
+          "Tolong-menolong dalam kebaikan dan bermusyawarah",
+          "Kerja sama dalam segala hal termasuk yang merugikan",
+          "Sikap individualis agar cepat selesai",
+          "Mengandalkan keputusan satu orang saja"
+        ],
+        correct: 0,
+        insight: "Ingat! Kita hanya dianjurkan tolong-menolong dalam kebaikan, bukan dalam hal yang merugikan orang lain, serta mengutamakan musyawarah.",
+        dalil: "QS. Al-Ma’idah: 2 & QS. Ali ‘Imran: 159"
+      },
+      {
+        region: "Etika Medsos Gen Z",
+        q: "Memberi komentar jahat (hate comment) di Instagram/TikTok atau menyebarkan aib teman sebagai bahan bercanda bertentangan dengan ajaran...",
+        options: [
+          "QS. Al-Hujurat: 10–12 (persaudaraan, larangan menghina & gibah)",
+          "Ilmu Geografi tentang iklim tropis",
+          "Teori produksi dan distribusi barang",
+          "Sejarah perjuangan masa lalu"
+        ],
+        correct: 0,
+        insight: "Etika bergaul dalam Islam berlaku baik di dunia nyata maupun di media sosial. Hindari gibah, prasangka buruk, dan bullying digital.",
+        dalil: "QS. Al-Hujurat: 10–12"
+      },
+      {
+        region: "Toleransi Sosial",
+        q: "Ketika tetangga yang berbeda keyakinan sedang mengalami musibah, bagaimana sikap kita berdasarkan QS. Al-Mumtahanah ayat 8?",
+        options: [
+          "Mengabaikan karena berbeda keyakinan",
+          "Tetap berbuat baik, membantu, dan berlaku adil",
+          "Menunggu orang lain saja yang menolong",
+          "Menjadikan musibah tersebut bahan perdebatan"
+        ],
+        correct: 1,
+        insight: "Perbedaan keyakinan bukan alasan untuk bersikap tidak adil. Hidup bermasyarakat menuntut kita saling menghormati dan peduli.",
+        dalil: "QS. Al-Mumtahanah: 8"
+      },
+      {
+        region: "Ekonomi & Praktik MI",
+        q: "Sebagai calon guru Madrasah Ibtidaiyah (MI), cara paling efektif mengajarkan materi 'Kegiatan Ekonomi' yang terintegrasi nilai Islam adalah...",
+        options: [
+          "Hanya menyuruh siswa mencatat definisi jual beli di buku tulis",
+          "Melatih praktik jual beli sekaligus menanamkan nilai kejujuran & tidak merugikan orang lain",
+          "Meminta siswa menghafal semua jenis mata uang dunia",
+          "Mengajarkan cara mencari untung sebesar-besarnya dengan segala cara"
+        ],
+        correct: 1,
+        insight: "Dalam IPS di MI, teori harus dipadukan dengan praktik nyata dan nilai akhlak supaya siswa tumbuh jadi anggota masyarakat yang baik.",
+        dalil: "Implementasi Pembelajaran IPS di MI"
+      }
+    ];
+
+    // ---------- 4. DATA KARAKTER & STATE GAME ----------
+    const CHARACTERS = {
+      'al-attas': { name: 'Sang Penggagas (al-Attas)', icon: '🛡️', buff: 'shield' },
+      'al-faruqi': { name: 'Penjelajah Tauhid (al-Faruqi)', icon: '⚡', buff: 'streak' },
+      'kuntowijoyo': { name: 'Aksi Nyata (Kuntowijoyo)', icon: '⏱️', buff: 'time' }
+    };
+
+    let selectedChar = 'al-attas';
+    let gameMode = 'solo'; // 'solo' | 'duel'
+    let currentQIndex = 0;
+    let score = 0;
+    let hp = 3;
+    let combo = 0;
+    let maxCombo = 0;
+    let correctCount = 0;
+    let shieldAvailable = false;
+    let timer = null;
+    let timeLeft = 20;
+    let answered = false;
+
+    // State Mode Duel
+    let turnTeam = 1; // 1 = Khilafah, 2 = Amanah
+    let teamScores = { 1: 0, 2: 0 };
+
+    // ---------- 5. NAVIGASI & PILIH KARAKTER ----------
+    function selectCharacter(id) {
+      sfxClick();
+      selectedChar = id;
+      document.querySelectorAll('.char-card').forEach(el => {
+        el.classList.remove('border-amber-400', 'ring-4', 'ring-amber-400/30');
+        el.classList.add('border-transparent');
+        el.querySelector('.selected-badge').classList.add('hidden');
+      });
+      const active = document.getElementById(`char-${id}`);
+      active.classList.remove('border-transparent');
+      active.classList.add('border-amber-400', 'ring-4', 'ring-amber-400/30');
+      active.querySelector('.selected-badge').classList.remove('hidden');
+    }
+
+    function showScreen(id) {
+      ['screen-home', 'screen-game', 'screen-result'].forEach(s => {
+        document.getElementById(s).classList.add('hidden');
+      });
+      document.getElementById(id).classList.remove('hidden');
+    }
+
+    function goHome() {
+      sfxClick();
+      clearInterval(timer);
+      showScreen('screen-home');
+    }
+
+    // ---------- 6. MULAI GAME & RENDER SOAL ----------
+    function startGame(mode) {
+      sfxClick();
+      initAudio();
+      gameMode = mode;
+      currentQIndex = 0;
+      score = 0;
+      hp = 3;
+      combo = 0;
+      maxCombo = 0;
+      correctCount = 0;
+      turnTeam = 1;
+      teamScores = { 1: 0, 2: 0 };
+      shieldAvailable = (mode === 'solo' && selectedChar === 'al-attas');
+
+      document.getElementById('hud-solo').classList.toggle('hidden', mode !== 'solo');
+      document.getElementById('hud-duel').classList.toggle('hidden', mode !== 'duel');
+
+      if (mode === 'solo') {
+        document.getElementById('hud-char-badge').textContent = CHARACTERS[selectedChar].icon;
+        document.getElementById('hud-char-name').textContent = CHARACTERS[selectedChar].name;
+      }
+
+      updateHUD();
+      showScreen('screen-game');
+      renderQuestion();
+    }
+
+    function updateHUD() {
+      if (gameMode === 'solo') {
+        document.getElementById('hud-score').textContent = score;
+        document.getElementById('hud-combo').textContent = combo + 'x';
+        const hpBar = document.getElementById('hud-hp-bar');
+        hpBar.innerHTML = '';
+        for (let i = 0; i < 3; i++) {
+          hpBar.innerHTML += `<span class="text-sm ${i < hp ? 'opacity-100' : 'opacity-25 grayscale'}">❤️</span>`;
+        }
+        document.getElementById('hud-shield-indicator').classList.toggle('hidden', !shieldAvailable);
+      } else {
+        document.getElementById('score-team-1').textContent = teamScores[1];
+        document.getElementById('score-team-2').textContent = teamScores[2];
+        const t1 = document.getElementById('team-card-1');
+        const t2 = document.getElementById('team-card-2');
+        if (turnTeam === 1) {
+          t1.classList.add('border-amber-400');
+          t1.classList.remove('border-transparent', 'opacity-75');
+          t2.classList.remove('border-emerald-400');
+          t2.classList.add('border-transparent', 'opacity-75');
+        } else {
+          t2.classList.add('border-emerald-400');
+          t2.classList.remove('border-transparent', 'opacity-75');
+          t1.classList.remove('border-amber-400');
+          t1.classList.add('border-transparent', 'opacity-75');
+        }
+      }
+    }
+
+    function renderQuestion() {
+      answered = false;
+      const q = QUESTIONS[currentQIndex];
+      document.getElementById('q-region-badge').textContent = q.region;
+      document.getElementById('q-counter').textContent = `Soal ${currentQIndex + 1} / ${QUESTIONS.length}`;
+      document.getElementById('q-text').textContent = q.q;
+      document.getElementById('insight-box').classList.add('hidden');
+
+      const optContainer = document.getElementById('options-container');
+      optContainer.innerHTML = '';
+      const letters = ['A', 'B', 'C', 'D'];
+
+      q.options.forEach((opt, idx) => {
+        const btn = document.createElement('button');
+        btn.className = 'option-btn btn-3d text-left p-4 rounded-2xl border-2 border-slate-200 bg-white hover:border-indigo-500 hover:bg-indigo-50/60 transition flex items-start gap-3';
+        btn.innerHTML = `
+          <span class="w-7 h-7 rounded-lg bg-slate-100 text-indigoDeep font-black text-xs flex items-center justify-center shrink-0 mt-0.5">${letters[idx]}</span>
+          <span class="text-sm font-semibold text-slate-700 leading-snug">${opt}</span>
+        `;
+        btn.onclick = () => selectAnswer(idx, btn);
+        optContainer.appendChild(btn);
+      });
+
+      startTimer();
+    }
+
+    function startTimer() {
+      clearInterval(timer);
+      const baseTime = 20;
+      timeLeft = (selectedChar === 'kuntowijoyo') ? baseTime + 5 : baseTime;
+      const maxTime = timeLeft;
+
+      const textEl = document.getElementById('timer-text');
+      const barEl = document.getElementById('timer-bar');
+      textEl.textContent = timeLeft;
+      barEl.style.width = '100%';
+      barEl.className = 'h-full bg-gradient-to-r from-emerald-500 to-amber-400 transition-all duration-1000 ease-linear';
+
+      timer = setInterval(() => {
+        timeLeft--;
+        textEl.textContent = Math.max(0, timeLeft);
+        barEl.style.width = `${Math.max(0, (timeLeft / maxTime) * 100)}%`;
+
+        if (timeLeft <= 5) {
+          barEl.className = 'h-full bg-rose-500 transition-all duration-1000 ease-linear';
+        }
+        if (timeLeft <= 0) {
+          clearInterval(timer);
+          if (!answered) handleTimeout();
+        }
+      }, 1000);
+    }
+
+    function selectAnswer(index, clickedBtn) {
+      if (answered) return;
+      answered = true;
+      clearInterval(timer);
+
+      const q = QUESTIONS[currentQIndex];
+      const allBtns = document.querySelectorAll('.option-btn');
+      allBtns.forEach(b => b.disabled = true);
+
+      const isCorrect = (index === q.correct);
+      allBtns[q.correct].classList.remove('border-slate-200', 'bg-white');
+      allBtns[q.correct].classList.add('border-emerald-500', 'bg-emerald-50');
+
+      const insightBox = document.getElementById('insight-box');
+      const insightStatus = document.getElementById('insight-status');
+      const insightIcon = document.getElementById('insight-icon');
+
+      if (isCorrect) {
+        correctCount++;
+        combo++;
+        if (combo > maxCombo) maxCombo = combo;
+
+        let gained = 100 + Math.round(timeLeft * 2);
+        let bonusMsg = '';
+        if (gameMode === 'solo' && selectedChar === 'al-faruqi' && combo >= 2) {
+          gained += 50;
+          bonusMsg = ' (+50 Buff Tauhid!)';
+        }
+
+        if (gameMode === 'solo') {
+          score += gained;
+        } else {
+          teamScores[turnTeam] += gained;
+        }
+
+        if (combo >= 2) sfxCombo(); else sfxCorrect();
+        spawnConfetti(50);
+
+        insightBox.className = 'mt-6 rounded-2xl p-4 sm:p-5 border border-emerald-200 bg-emerald-50 animate-slide-up';
+        insightIcon.textContent = '🎉';
+        insightStatus.className = 'font-black text-sm sm:text-base mb-1 text-emerald-800';
+        insightStatus.textContent = `Benar Banget! +${gained} Poin${bonusMsg}`;
+      } else {
+        clickedBtn.classList.remove('border-slate-200', 'bg-white');
+        clickedBtn.classList.add('border-rose-400', 'bg-rose-50', 'animate-shake');
+
+        if (gameMode === 'solo' && shieldAvailable) {
+          shieldAvailable = false;
+          sfxShield();
+          insightBox.className = 'mt-6 rounded-2xl p-4 sm:p-5 border border-indigo-200 bg-indigo-50 animate-slide-up';
+          insightIcon.textContent = '🛡️';
+          insightStatus.className = 'font-black text-sm sm:text-base mb-1 text-indigo-800';
+          insightStatus.textContent = 'Perisai al-Attas Aktif! HP & Skor kamu terselamatkan.';
+        } else {
+          sfxWrong();
+          combo = 0;
+          if (gameMode === 'solo') hp = Math.max(0, hp - 1);
+          insightBox.className = 'mt-6 rounded-2xl p-4 sm:p-5 border border-rose-200 bg-rose-50 animate-slide-up';
+          insightIcon.textContent = '💡';
+          insightStatus.className = 'font-black text-sm sm:text-base mb-1 text-rose-800';
+          insightStatus.textContent = 'Belum Tepat! Yuk cek insight-nya biar makin paham.';
+        }
+      }
+
+      document.getElementById('insight-text').textContent = q.insight;
+      document.getElementById('insight-dalil').textContent = `📌 ${q.dalil}`;
+      insightBox.classList.remove('hidden');
+
+      const nextBtn = document.getElementById('btn-next');
+      if (currentQIndex === QUESTIONS.length - 1 || (gameMode === 'solo' && hp <= 0)) {
+        nextBtn.innerHTML = 'Lihat Hasil Akhir 🏆';
+      } else {
+        nextBtn.innerHTML = 'Lanjut Soal Berikutnya →';
+      }
+
+      updateHUD();
+    }
+
+    function handleTimeout() {
+      answered = true;
+      sfxWrong();
+      const q = QUESTIONS[currentQIndex];
+      const allBtns = document.querySelectorAll('.option-btn');
+      allBtns.forEach(b => b.disabled = true);
+      allBtns[q.correct].classList.remove('border-slate-200', 'bg-white');
+      allBtns[q.correct].classList.add('border-emerald-500', 'bg-emerald-50');
+
+      combo = 0;
+      if (gameMode === 'solo') hp = Math.max(0, hp - 1);
+
+      const insightBox = document.getElementById('insight-box');
+      insightBox.className = 'mt-6 rounded-2xl p-4 sm:p-5 border border-amber-200 bg-amber-50 animate-slide-up';
+      document.getElementById('insight-icon').textContent = '⏰';
+      document.getElementById('insight-status').className = 'font-black text-sm sm:text-base mb-1 text-amber-800';
+      document.getElementById('insight-status').textContent = 'Waktu Habis!';
+      document.getElementById('insight-text').textContent = q.insight;
+      document.getElementById('insight-dalil').textContent = `📌 ${q.dalil}`;
+      insightBox.classList.remove('hidden');
+
+      updateHUD();
+    }
+
+    function nextQuestion() {
+      sfxClick();
+      if (currentQIndex >= QUESTIONS.length - 1 || (gameMode === 'solo' && hp <= 0)) {
+        showResults();
+        return;
+      }
+      currentQIndex++;
+      if (gameMode === 'duel') {
+        turnTeam = turnTeam === 1 ? 2 : 1;
+        updateHUD();
+      }
+      renderQuestion();
+    }
+
+    // ---------- 7. LAYAR HASIL & REVIEW ----------
+    function showResults() {
+      clearInterval(timer);
+      spawnConfetti(90);
+      sfxCombo();
+      showScreen('screen-result');
+
+      const soloStats = document.getElementById('result-stats-solo');
+      const duelStats = document.getElementById('result-stats-duel');
+      document.getElementById('review-panel').classList.add('hidden');
+
+      if (gameMode === 'solo') {
+        soloStats.classList.remove('hidden');
+        duelStats.classList.add('hidden');
+
+        const acc = Math.round((correctCount / QUESTIONS.length) * 100);
+        document.getElementById('res-score').textContent = score;
+        document.getElementById('res-accuracy').textContent = acc + '%';
+        document.getElementById('res-combo').textContent = maxCombo + 'x';
+
+        let badge = 'Penjelajah Pemula';
+        if (acc >= 90) badge = 'Duta Integrasi PGMI';
+        else if (acc >= 70) badge = 'Khalifah Muda Amanah';
+        else if (acc >= 50) badge = 'Penggerak Aksi Nyata';
+
+        document.getElementById('result-title').textContent = badge;
+        document.getElementById('result-subtitle').textContent =
+          `Kamu menjawab benar ${correctCount} dari ${QUESTIONS.length} soal menggunakan karakter ${CHARACTERS[selectedChar].name}.`;
+      } else {
+        soloStats.classList.add('hidden');
+        duelStats.classList.remove('hidden');
+        document.getElementById('res-duel-1').textContent = teamScores[1];
+        document.getElementById('res-duel-2').textContent = teamScores[2];
+
+        let winner = 'Seri! Keduanya Sama Hebat!';
+        if (teamScores[1] > teamScores[2]) winner = 'Tim Khilafah Juara! 🌍';
+        else if (teamScores[2] > teamScores[1]) winner = 'Tim Amanah Juara! 🤝';
+
+        document.getElementById('result-title').textContent = winner;
+        document.getElementById('result-subtitle').textContent =
+          'Terima kasih sudah bermain bersama di kelas PGMI! Nilai Khilafah & Amanah tidak bisa dipisahkan.';
+      }
+
+      // Isi Review Pembahasan
+      const rev = document.getElementById('review-panel');
+      rev.innerHTML = QUESTIONS.map((q, i) => `
+        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+          <div class="text-[11px] font-bold text-indigo-600 uppercase mb-0.5">${i + 1}. ${q.region} • ${q.dalil}</div>
+          <div class="text-xs font-bold text-slate-800 mb-1">${q.q}</div>
+          <div class="text-xs text-emerald-700 font-semibold">✅ Jawaban: ${q.options[q.correct]}</div>
+          <div class="text-[11px] text-slate-600 mt-1">${q.insight}</div>
+        </div>
+      `).join('');
+    }
+
+    function toggleReview() {
+      sfxClick();
+      document.getElementById('review-panel').classList.toggle('hidden');
+    }
+
+    // ---------- 8. MODAL GITHUB ----------
+    function openGithubModal() {
+      sfxClick();
+      document.getElementById('github-modal').classList.remove('hidden');
+    }
+
+    function closeGithubModal() {
+      sfxClick();
+      document.getElementById('github-modal').classList.add('hidden');
+    }
+  </script>
+</body>
+</html>
